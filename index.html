@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NYCTOPHOBIA — Terror Multiplayer 3D</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ======================= ECRÃ 1: SELEÇÃO DE PLATAFORMA ======================= -->
+<div id="screenPlatform" class="screen active">
+  <h1 class="titleLogo">NYCTOPHOBIA</h1>
+  <p class="subtitle">Antes de mais... em que raio de aparelho estás a tentar fugir de um monstro?</p>
+  <div class="platformChoice">
+    <button class="bigBtn" id="btnChoosePC">🖥️ Computador</button>
+    <button class="bigBtn" id="btnChooseMobile">📱 Telemóvel</button>
+  </div>
+</div>
+
+<!-- ======================= ECRÃ 2: MENU PRINCIPAL ======================= -->
+<div id="screenMenu" class="screen">
+  <h1 class="titleLogo small">NYCTOPHOBIA</h1>
+  <nav class="menuNav">
+    <button class="menuBtn" id="btnPlay">Jogar</button>
+    <button class="menuBtn" id="btnCustomize">Personalizar Sobrevivente</button>
+    <button class="menuBtn" id="btnBestiary">Bestiário</button>
+    <button class="menuBtn" id="btnSettings">Definições</button>
+  </nav>
+  <p class="playerNameRow">
+    O teu nome: <input type="text" id="playerNameInput" maxlength="16" value="Sobrevivente" />
+  </p>
+</div>
+
+<!-- ======================= ECRÃ 3: EDITOR DE SKIN ======================= -->
+<div id="screenCustomize" class="screen">
+  <h2 class="screenTitle">Editor de Sobrevivente</h2>
+  <div class="customizeLayout">
+    <div id="skinPreviewHolder" class="skinPreview"></div>
+    <div class="skinControls">
+      <label>Cabelo
+        <select id="selHair"></select>
+      </label>
+      <label>Rosto
+        <select id="selFace"></select>
+      </label>
+      <label>Camisola
+        <select id="selShirt"></select>
+      </label>
+      <label>Calças
+        <select id="selPants"></select>
+      </label>
+      <label>Calçado
+        <select id="selShoes"></select>
+      </label>
+      <label>Acessório
+        <select id="selAccessory"></select>
+      </label>
+      <label>Cor Cabelo <input type="color" id="colorHair" value="#2b1d12" /></label>
+      <label>Cor Camisola <input type="color" id="colorShirt" value="#3a5a7a" /></label>
+      <label>Cor Calças <input type="color" id="colorPants" value="#2a3a55" /></label>
+      <label>Cor Pele <input type="color" id="colorSkin" value="#d9a878" /></label>
+    </div>
+  </div>
+  <button class="backBtn" id="btnCustomizeBack">⬅ Voltar</button>
+</div>
+
+<!-- ======================= ECRÃ 4: BESTIÁRIO ======================= -->
+<div id="screenBestiary" class="screen">
+  <h2 class="screenTitle">Bestiário — 10 Universos</h2>
+  <div id="bestiaryList" class="bestiaryGrid"></div>
+  <button class="backBtn" id="btnBestiaryBack">⬅ Voltar</button>
+</div>
+
+<!-- ======================= ECRÃ 5: DEFINIÇÕES ======================= -->
+<div id="screenSettings" class="screen">
+  <h2 class="screenTitle">Definições</h2>
+  <div class="settingsForm">
+    <label>Sensibilidade do rato
+      <input type="range" id="setSensitivity" min="0.0005" max="0.006" step="0.0001" value="0.0022" />
+    </label>
+    <label>Modo de Microfone
+      <select id="setMicMode">
+        <option value="ptt">Push-to-Talk (V / T)</option>
+        <option value="always">Sempre Ativo (deteção de voz)</option>
+      </select>
+    </label>
+    <label>Volume Geral
+      <input type="range" id="setVolume" min="0" max="1" step="0.05" value="0.8" />
+    </label>
+    <label>Qualidade Gráfica
+      <select id="setGraphics">
+        <option value="low">Baixa</option>
+        <option value="medium" selected>Média</option>
+        <option value="high">Alta</option>
+      </select>
+    </label>
+    <button id="btnTestMic" class="menuBtn">🎤 Testar / Ativar Microfone</button>
+    <p id="micStatus" class="hint">Microfone: não testado</p>
+  </div>
+  <button class="backBtn" id="btnSettingsBack">⬅ Voltar</button>
+</div>
+
+<!-- ======================= ECRÃ 6: LOBBY ======================= -->
+<div id="screenLobby" class="screen">
+  <h2 class="screenTitle">Sala <span id="lobbyRoomId">----</span></h2>
+  <div class="lobbyLayout">
+    <div class="lobbyPlayers">
+      <h3>Jogadores</h3>
+      <ul id="lobbyPlayerList"></ul>
+    </div>
+    <div class="lobbyVoting">
+      <h3>Votar Mapa</h3>
+      <div id="mapVoteButtons" class="voteGrid"></div>
+      <h3>Votar Modo</h3>
+      <div id="modeVoteButtons" class="voteGrid"></div>
+    </div>
+    <div class="lobbyChat">
+      <h3>Chat</h3>
+      <div id="lobbyChatLog" class="chatLog"></div>
+      <input type="text" id="lobbyChatInput" placeholder="Escreve algo assustador..." />
+    </div>
+  </div>
+  <div class="lobbyFooter">
+    <span id="lobbyCountdownLabel"></span>
+    <button class="menuBtn" id="btnReady">Estou Pronto</button>
+  </div>
+</div>
+
+<!-- ======================= ECRÃ 7: JOGO (3D + HUD) ======================= -->
+<div id="screenGame" class="screen">
+  <div id="gameCanvasHolder"></div>
+  <div id="distortionOverlay"></div>
+
+  <div class="hud">
+    <div id="hudTimer" class="hudTimer">5:00</div>
+    <div id="hudLives" class="hudLives"></div>
+    <div class="hudStaminaBar"><div id="hudStaminaFill" class="hudStaminaFill"></div></div>
+    <div id="abilityFeedback" class="abilityFeedback"></div>
+    <div id="voiceIndicators" class="voiceIndicators"></div>
+  </div>
+
+  <!-- Controlos Mobile (só mostrados em telemóvel) -->
+  <div id="mobileControls" class="mobileControls">
+    <div id="joystickZone" class="joystickZone">
+      <div id="joystickStick" class="joystickStick"></div>
+    </div>
+    <div id="lookZone" class="lookZone"></div>
+    <div class="touchButtons">
+      <button id="btnSprint" class="touchBtn">CORRER</button>
+      <button id="btnAttack" class="touchBtn attackBtn">E</button>
+      <button id="btnAbilityQ" class="touchBtn abilityBtn">Q</button>
+      <button id="btnAbilityR" class="touchBtn abilityBtn">R</button>
+      <button id="btnMic" class="touchBtn micBtn">🎤</button>
+    </div>
+  </div>
+
+  <!-- Dica de controlos PC -->
+  <div id="pcHint" class="pcHint">WASD mover · Rato olhar · Shift correr · E atacar/interagir · Q/R habilidades · V/T microfone</div>
+
+  <div id="matchEndOverlay" class="matchEndOverlay">
+    <h2 id="matchEndTitle"></h2>
+    <button class="menuBtn" id="btnBackToMenu">Voltar ao Menu</button>
+  </div>
+</div>
+
+<!-- ======================= Dependências ======================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="monsters.js"></script>
+<script src="maps_skins.js"></script>
+<script src="network_voice.js"></script>
+<script src="game.js"></script>
+
+<!--
+  Cola de interface (navegação de ecrãs, lobby, editor de skin, definições).
+  Fica inline de propósito: a regra do projeto exige EXATAMENTE 7 ficheiros
+  (index.html, style.css, server.js, network_voice.js, monsters.js, maps_skins.js, game.js),
+  por isso este "cérebro de UI" vive dentro do próprio index.html em vez de um 8º ficheiro.
+-->
+<script>
+(function () {
+  window.GameSettings = { sensitivity: 0.0022, micMode: "ptt", volume: 0.8, graphics: "medium" };
+  let currentSkin = Object.assign({}, MapsSkins.DEFAULT_SKIN, { colors: Object.assign({}, MapsSkins.DEFAULT_SKIN.colors) });
+  let preferredMonsterId = null;
+  let previewScene, previewCamera, previewRenderer, previewMesh, previewRAF;
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  // ---------- Ecrã 1: plataforma ----------
+  document.getElementById("btnChoosePC").onclick = () => { window.isMobileDevice = false; showScreen("screenMenu"); };
+  document.getElementById("btnChooseMobile").onclick = () => { window.isMobileDevice = true; showScreen("screenMenu"); };
+
+  // ---------- Menu principal ----------
+  document.getElementById("btnPlay").onclick = () => startLobby();
+  document.getElementById("btnCustomize").onclick = () => { showScreen("screenCustomize"); startSkinPreview(); };
+  document.getElementById("btnBestiary").onclick = () => { renderBestiary(); showScreen("screenBestiary"); };
+  document.getElementById("btnSettings").onclick = () => showScreen("screenSettings");
+  document.getElementById("btnCustomizeBack").onclick = () => { stopSkinPreview(); showScreen("screenMenu"); };
+  document.getElementById("btnBestiaryBack").onclick = () => showScreen("screenMenu");
+  document.getElementById("btnSettingsBack").onclick = () => showScreen("screenMenu");
+
+  // ---------- Editor de skin ----------
+  function fillSelect(sel, options) {
+    sel.innerHTML = "";
+    options.forEach(o => { const opt = document.createElement("option"); opt.value = o; opt.textContent = o; sel.appendChild(opt); });
+  }
+  fillSelect(document.getElementById("selHair"), MapsSkins.SKIN_OPTIONS.hair);
+  fillSelect(document.getElementById("selFace"), MapsSkins.SKIN_OPTIONS.face);
+  fillSelect(document.getElementById("selShirt"), MapsSkins.SKIN_OPTIONS.shirt);
+  fillSelect(document.getElementById("selPants"), MapsSkins.SKIN_OPTIONS.pants);
+  fillSelect(document.getElementById("selShoes"), MapsSkins.SKIN_OPTIONS.shoes);
+  fillSelect(document.getElementById("selAccessory"), MapsSkins.SKIN_OPTIONS.accessory);
+  document.getElementById("selHair").value = currentSkin.hair;
+  document.getElementById("selFace").value = currentSkin.face;
+  document.getElementById("selShirt").value = currentSkin.shirt;
+  document.getElementById("selPants").value = currentSkin.pants;
+  document.getElementById("selShoes").value = currentSkin.shoes;
+  document.getElementById("selAccessory").value = currentSkin.accessory;
+
+  function refreshSkinFromUI() {
+    currentSkin = {
+      hair: document.getElementById("selHair").value,
+      face: document.getElementById("selFace").value,
+      shirt: document.getElementById("selShirt").value,
+      pants: document.getElementById("selPants").value,
+      shoes: document.getElementById("selShoes").value,
+      accessory: document.getElementById("selAccessory").value,
+      colors: {
+        hair: document.getElementById("colorHair").value,
+        shirt: document.getElementById("colorShirt").value,
+        pants: document.getElementById("colorPants").value,
+        skin: document.getElementById("colorSkin").value
+      }
+    };
+    rebuildPreviewMesh();
+  }
+  ["selHair","selFace","selShirt","selPants","selShoes","selAccessory","colorHair","colorShirt","colorPants","colorSkin"]
+    .forEach(id => document.getElementById(id).addEventListener("input", refreshSkinFromUI));
+
+  function startSkinPreview() {
+    const holder = document.getElementById("skinPreviewHolder");
+    holder.innerHTML = "";
+    previewScene = new THREE.Scene();
+    previewScene.background = new THREE.Color(0x0d0d10);
+    previewCamera = new THREE.PerspectiveCamera(40, holder.clientWidth / holder.clientHeight, 0.1, 20);
+    previewCamera.position.set(0, 1.4, 2.6);
+    previewCamera.lookAt(0, 1.1, 0);
+    previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    previewRenderer.setSize(holder.clientWidth, holder.clientHeight);
+    holder.appendChild(previewRenderer.domElement);
+    const light = new THREE.DirectionalLight(0xffffff, 1.2);
+    light.position.set(2, 4, 3);
+    previewScene.add(light, new THREE.AmbientLight(0x555566, 1));
+    rebuildPreviewMesh();
+    const animate = () => {
+      previewRAF = requestAnimationFrame(animate);
+      if (previewMesh) previewMesh.rotation.y += 0.01;
+      previewRenderer.render(previewScene, previewCamera);
+    };
+    animate();
+  }
+  function rebuildPreviewMesh() {
+    if (!previewScene) return;
+    if (previewMesh) previewScene.remove(previewMesh);
+    previewMesh = MapsSkins.buildCharacterMesh(currentSkin);
+    previewScene.add(previewMesh);
+  }
+  function stopSkinPreview() { cancelAnimationFrame(previewRAF); }
+
+  // ---------- Bestiário ----------
+  function renderBestiary() {
+    const list = document.getElementById("bestiaryList");
+    list.innerHTML = "";
+    MonstersDB.MONSTERS.forEach(m => {
+      const card = document.createElement("div");
+      card.className = "monsterCard";
+      card.style.borderColor = "#" + m.color.toString(16).padStart(6, "0");
+      card.innerHTML = `
+        <h4>${m.name}</h4>
+        <p class="universeTag">${m.universe}</p>
+        <p><b>Q:</b> ${m.abilities.Q.name} — ${m.abilities.Q.desc}</p>
+        <p><b>R:</b> ${m.abilities.R.name} — ${m.abilities.R.desc}</p>
+        <p class="statsRow">Vel ${m.speed} · Alcance ${m.attackRange}m · CD ataque ${m.attackCooldown}ms</p>
+        <button class="smallBtn selectMonsterBtn" data-id="${m.id}">Escolher como preferido</button>
+      `;
+      list.appendChild(card);
+    });
+    list.querySelectorAll(".selectMonsterBtn").forEach(btn => {
+      btn.onclick = () => {
+        preferredMonsterId = btn.dataset.id;
+        list.querySelectorAll(".selectMonsterBtn").forEach(b => b.textContent = "Escolher como preferido");
+        btn.textContent = "✓ Preferido";
+      };
+    });
+  }
+
+  // ---------- Definições ----------
+  document.getElementById("setSensitivity").addEventListener("input", (e) => window.GameSettings.sensitivity = parseFloat(e.target.value));
+  document.getElementById("setMicMode").addEventListener("change", (e) => {
+    window.GameSettings.micMode = e.target.value;
+    if (window.Net) Net.setMicMode(e.target.value);
+  });
+  document.getElementById("setVolume").addEventListener("input", (e) => window.GameSettings.volume = parseFloat(e.target.value));
+  document.getElementById("setGraphics").addEventListener("change", (e) => window.GameSettings.graphics = e.target.value);
+  document.getElementById("btnTestMic").onclick = async () => {
+    if (!window.Net) { window.Net = Net; }
+    if (!Net.socket) Net.connect();
+    await Net.initMic();
+    document.getElementById("micStatus").textContent = Net.localStream ? "Microfone: ativo ✅" : "Microfone: falhou / sem permissão ❌";
+  };
+
+  // ---------- Lobby ----------
+  function startLobby() {
+    if (!Net.socket) Net.connect();
+    if (!Net.localStream) Net.initMic().catch(() => {});
+    const name = document.getElementById("playerNameInput").value || "Sobrevivente";
+    Net.joinLobby(name, MapsSkins.serializeSkin(currentSkin), preferredMonsterId);
+    showScreen("screenLobby");
+  }
+
+  Net.on && null; // garantir que Net existe antes de registar
+  function wireNetEvents() {
+    Net.on("lobby:joined", (payload) => {
+      document.getElementById("lobbyRoomId").textContent = payload.roomId;
+      renderVoteButtons("mapVoteButtons", payload.maps, "map");
+      renderVoteButtons("modeVoteButtons", payload.modes, "mode");
+    });
+    Net.on("room:state", (state) => renderLobbyPlayers(state));
+    Net.on("chat:message", (msg) => {
+      const log = document.getElementById("lobbyChatLog");
+      const line = document.createElement("div");
+      line.textContent = `${msg.from}: ${msg.text}`;
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    });
+    Net.on("match:start", (data) => {
+      const me = data.players.find(p => p.id === Net.selfId);
+      showScreen("screenGame");
+      document.getElementById("mobileControls").style.display = window.isMobileDevice ? "block" : "none";
+      document.getElementById("pcHint").style.display = window.isMobileDevice ? "none" : "block";
+      Game.isPC = !window.isMobileDevice;
+      Game.matchEndsAt = data.endsAt;
+      Game.init(data.map, me.role, me.monsterId, currentSkin);
+      Net.connectAllKnownPeers();
+    });
+    Net.on("match:end", (data) => {
+      document.getElementById("matchEndOverlay").classList.add("visible");
+      document.getElementById("matchEndTitle").textContent =
+        data.reason === "tempo_esgotado" ? "⏱ Tempo esgotado — sobreviventes escapam!" :
+        data.reason === "sobrevivente_eliminado" ? "💀 O sobrevivente foi apanhado..." :
+        "💀 Todos foram eliminados";
+    });
+  }
+
+  function renderVoteButtons(containerId, options, kind) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = "";
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "voteBtn";
+      btn.textContent = opt.replace(/_/g, " ");
+      btn.onclick = () => { Net.vote(kind, opt); el.querySelectorAll(".voteBtn").forEach(b => b.classList.remove("votedFor")); btn.classList.add("votedFor"); };
+      el.appendChild(btn);
+    });
+  }
+
+  function renderLobbyPlayers(state) {
+    const ul = document.getElementById("lobbyPlayerList");
+    ul.innerHTML = "";
+    state.players.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = `${p.name} ${p.ready ? "✅" : "…"}`;
+      ul.appendChild(li);
+    });
+    document.getElementById("lobbyCountdownLabel").textContent =
+      state.phase === "countdown" ? "A começar em instantes..." : "";
+  }
+
+  document.getElementById("btnReady").onclick = (e) => {
+    const nowReady = e.target.textContent !== "Pronto ✔";
+    Net.setReady(nowReady);
+    e.target.textContent = nowReady ? "Pronto ✔" : "Estou Pronto";
+  };
+  document.getElementById("lobbyChatInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.value.trim()) { Net.sendChat(e.target.value.trim()); e.target.value = ""; }
+  });
+  document.getElementById("btnBackToMenu").onclick = () => {
+    document.getElementById("matchEndOverlay").classList.remove("visible");
+    location.reload();
+  };
+
+  // Net é definido em network_voice.js; agora que existe, ligamos os eventos.
+  wireNetEvents();
+})();
+</script>
+</body>
+</html>
